@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-3.0-only
-"""Wallpaper transition maps adapted from Pocket Dots by Diego Malagrida.
-
-https://github.com/diegoMalagrida/pocket-dots/tree/f1480297f2f7b2f806675ee362fbecc5218d5a9a
-
-This adaptation uses ImageMagick for decoding and blur and estimates a
-foreground silhouette from simple backdrops in place of model inference.
-"""
 import fcntl
 import hashlib
 import json
@@ -48,7 +40,6 @@ def value_noise(rng, width, height, scale):
 
 
 def ranked(values, indices):
-    """Rank by area so the same fraction of the image arrives each moment."""
     order = [0] * len(values)
     last = max(len(indices) - 1, 1)
     for rank, index in enumerate(sorted(indices, key=values.__getitem__)):
@@ -103,7 +94,6 @@ def distance_color(pixel, color):
 
 
 def flat_background(pixels, width, height):
-    """Subtract a plain or gently graded backdrop using the colors at its edges."""
     alpha = pixels[3::4]
     if sum(value < 32 for value in alpha) > len(alpha) * .18:
         return bytearray(value > 127 for value in alpha), False
@@ -128,8 +118,6 @@ def flat_background(pixels, width, height):
         if gradient > 64 ** 2:
             disagreement += 1
         if paper:
-            # Bright vignettes curve away from the borders. Use the exposed
-            # paper within each row and taper back to the edge observations.
             lightness = [(r + 2 * g + b) / 4 for r, g, b in row]
             bright = sorted(lightness)[int(width * .86)]
             for x, value in enumerate(lightness):
@@ -214,7 +202,6 @@ def tinted_background(pixels, width, height):
 
 
 def components(mask, width, height):
-    """Split the mask into connected pixel groups."""
     remaining = mask.copy()
     for start, value in enumerate(remaining):
         if value == 0:
@@ -269,8 +256,6 @@ def subject_mask(mask, width, height, paper, allow_cropped=False, relaxed=False)
     cleaned = bytearray(area)
     for index in largest:
         cleaned[index] = 1
-    # A black-and-white cutout can have exposed white details the same color
-    # as its backdrop. Fill enclosed areas, including details cropped below.
     limit = .075 if paper else .002
     inverted = bytearray(value ^ 1 for value in cleaned)
     for hole in components(inverted, width, height):
@@ -283,7 +268,6 @@ def subject_mask(mask, width, height, paper, allow_cropped=False, relaxed=False)
 
 
 def contour_parameters(mask, width, height):
-    """Trace both halves of each contour from its uppermost edge."""
     stride = width + 1
     edges = {}
     for index, inside in enumerate(mask):
@@ -327,7 +311,6 @@ def contour_parameters(mask, width, height):
 
 
 def boundary_distance(contour, width, height):
-    """Chamfer distance and the nearest contour parameter, propagated together."""
     stride = width + 2
     size = stride * (height + 2)
     distance = [100000] * size

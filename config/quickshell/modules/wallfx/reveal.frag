@@ -1,6 +1,4 @@
 #version 440
-// SPDX-License-Identifier: GPL-3.0-only
-// Adapted from diegoMalagrida/pocket-dots, home/.config/quickshell/shaders/wallfx.frag.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
